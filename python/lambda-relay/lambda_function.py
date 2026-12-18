@@ -42,9 +42,18 @@ def lambda_handler(event, context):
         if name.startswith("x-fwd-"):
             fwd[name[6:]] = value
 
-    resp = proxy.request(method, target, body=body, headers=fwd, timeout=30.0)
+    # Login flows that answer with a redirect carry their code in the Location
+    # header. X-Relay-Follow-Redirects: false returns that answer untouched.
+    follow = headers.get("x-relay-follow-redirects", "").lower() != "false"
+
+    resp = proxy.request(
+        method, target, body=body, headers=fwd, timeout=30.0, redirect=follow
+    )
+    out = {"Content-Type": resp.headers.get("Content-Type", "application/json")}
+    if "Location" in resp.headers:
+        out["Location"] = resp.headers["Location"]
     return {
         "statusCode": resp.status,
-        "headers": {"Content-Type": resp.headers.get("Content-Type", "application/json")},
+        "headers": out,
         "body": resp.data.decode("utf-8", errors="replace"),
     }
