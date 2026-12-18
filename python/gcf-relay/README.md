@@ -36,6 +36,8 @@ Send your request to the service URL with two extra headers:
 
 The method, body, `Content-Type`, `Accept`, and `Authorization` headers are forwarded to the target as-is, and the target's response comes back as the relay's response. To forward any other header, prefix it with `X-Fwd-`: `X-Fwd-X-Api-Key: abc` reaches the target as `X-Api-Key: abc`.
 
+If the target answers with a redirect, the relay follows it through the proxy and returns the final response. To get the redirect itself back, send `X-Relay-Follow-Redirects: false`. The relay then returns the target's 3xx status and `Location` header unchanged. Sign-in flows that hand back a code in a redirect need this (Bullhorn's OAuth authorize step is one). Your platform must not follow the redirect either, so set its own option as well, such as `followRedirects: false` in Google Apps Script.
+
 Example with curl:
 
 ```

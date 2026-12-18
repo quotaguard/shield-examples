@@ -39,11 +39,19 @@ def relay(request):
         if name.startswith("x-fwd-"):
             fwd[name[6:]] = value
 
+    # Login flows that answer with a redirect carry their code in the Location
+    # header. X-Relay-Follow-Redirects: false returns that answer untouched.
+    follow = headers.get("x-relay-follow-redirects", "").lower() != "false"
+
     resp = proxy.request(
-        request.method, target, body=request.get_data() or None, headers=fwd, timeout=30.0
+        request.method,
+        target,
+        body=request.get_data() or None,
+        headers=fwd,
+        timeout=30.0,
+        redirect=follow,
     )
-    return (
-        resp.data,
-        resp.status,
-        {"Content-Type": resp.headers.get("Content-Type", "application/json")},
-    )
+    out = {"Content-Type": resp.headers.get("Content-Type", "application/json")}
+    if "Location" in resp.headers:
+        out["Location"] = resp.headers["Location"]
+    return (resp.data, resp.status, out)
