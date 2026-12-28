@@ -15,6 +15,8 @@ QUOTAGUARDSHIELD_URL=... node index.js
 
 Be sure to set QUOTAGUARDSHIELD_URL to your HTTPS proxy URL from the [QuotaGuard Dashboard](https://www.quotaguard.com/setup/outbound).
 
+Binance.com refuses US IP addresses. On a US proxy this example stops with "Service unavailable from a restricted location", so run it through a proxy in a region Binance serves. It was tested through eu-west. To move an existing subscription to another region, write to [Support](mailto:support@quotaguard.com).
+
 Example output:
 ```
 Egress IP seen by ip.quotaguard.com: <one of your two QuotaGuard IPs>
